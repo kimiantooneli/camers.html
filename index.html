@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindYourCam - Vintage & Modern Digicams</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            padding-bottom: 70px;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+
+        body.admin-mode {
+            max-width: 100% !important;
+            padding-bottom: 0 !important;
+        }
+
+        button { cursor: pointer; border: none; outline: none; font-family: inherit; }
+        input, select { font-family: inherit; outline: none; }
+
+        /* TOAST NOTIFICATION */
+        #toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0;
+            white-space: nowrap;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            background: #ffffff;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .brand-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #f1f5f9;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #94a3b8;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item.active { color: #0f172a; }
+        .nav-item .icon { font-size: 18px; margin-bottom: 2px; }
+
+        .cart-badge {
+            position: absolute;
+            top: -4px;
+            right: 12px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* VIEWS */
+        .view { display: none; padding: 16px; }
+        .view.active { display: block; }
+
+        /* INITIAL ONBOARDING OVERLAY */
+        #auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background: #ffffff;
+            z-index: 1000;
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .auth-subtitle {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .role-card-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .role-card {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        .role-card.active {
+            border-color: #0f172a;
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .role-card .icon { font-size: 24px; margin-bottom: 6px; }
+        .role-card .title { font-weight: 800; font-size: 14px; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #f8fafc;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .auth-switch span {
+            color: #0f172a;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* HOME CONTENT */
+        .intro-banner {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+        .intro-banner h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .intro-banner p { font-size: 12px; color: #94a3b8; }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border-radius: 25px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 13px;
+        }
+
+        .search-box .icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            padding: 8px 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            color: #64748b;
+        }
+
+        .tab-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .product-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 10px;
+            border: 1px solid #f1f5f9;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .badge-discount {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 6px;
+            border-radius: 6px;
+            z-index: 2;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: #f1f5f9;
+        }
+
+        .product-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .price-current { font-size: 13px; font-weight: 800; color: #0f172a; }
+        .price-old { font-size: 11px; color: #94a3b8; text-decoration: line-through; }
+        .rating { font-size: 11px; color: #f59e0b; font-weight: 700; margin-bottom: 8px; }
+
+        .btn-buy {
+            width: 100%;
+            padding: 8px;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 8px;
+        }
+
+        /* DETAIL VIEW */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            background: #e2e8f0;
+        }
+
+        .detail-title { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+
+        .detail-price-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .detail-price { font-size: 18px; font-weight: 800; color: #0f172a; }
+
+        .detail-desc {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .action-group { display: flex; gap: 10px; margin-bottom: 24px; }
+
+        .btn-cart {
+            flex: 1;
+            padding: 12px;
+            background: #ffffff;
+            border: 1.5px solid #0f172a;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 10px;
+        }
+
+        .btn-direct-buy {
+            flex: 1;
+            padding: 12px;
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 10px;
+        }
+
+        /* REVIEWS */
+        .review-card {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #f1f5f9;
+            margin-bottom: 10px;
+        }
+
+        .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #cbd5e1;
+        }
+
+        .user-info .username { font-size: 12px; font-weight: 700; color: #0f172a; }
+        .user-info .stars { font-size: 10px; color: #f59e0b; }
+        .review-text { font-size: 12px; color: #475569; line-height: 1.4; }
+
+        /* CART */
+        .cart-item {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .cart-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .cart-info { flex: 1; }
+        .cart-info h4 { font-size: 13px; font-weight: 700; }
+        .cart-info p { font-size: 12px; color: #64748b; font-weight: 700; }
+
+        /* PROFILE */
+        .profile-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #f1f5f9;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 12px auto;
+        }
+
+        .profile-name { font-size: 16px; font-weight: 800; }
+
+        .badge-vip {
+            display: inline-block;
+            background: #fef3c7;
+            color: #d97706;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-top: 6px;
+        }
+
+        /* ADMIN */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .stat-number { font-size: 18px; font-weight: 800; color: #0f172a; }
+        .stat-label { font-size: 11px; color: #64748b; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
+        th { background: #f8fafc; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div id="toast">✨ Notification</div>
+
+    <header id="main-header">
+        <div class="brand-logo">FindYourCam.</div>
+        <div style="font-size: 18px;">📸</div>
+    </header>
+
+    <!-- ONBOARDING OVERLAY (ROLE SELECTOR & LOGIN) -->
+    <div id="auth-overlay">
+        <h1 class="auth-title">Welcome To Our Home,<br>FindYourCam.</h1>
+        <p class="auth-subtitle">Please select your role to continue</p>
+
+        <!-- MAIN ROLE SELECTOR CARDS -->
+        <div class="role-card-container">
+            <div class="role-card active" id="card-cust" onclick="selectRole('customer')">
+                <div class="icon">🛍️</div>
+                <div class="title">Buyer</div>
+            </div>
+            <div class="role-card" id="card-admin" onclick="selectRole('admin')">
+                <div class="icon">⚡</div>
+                <div class="title">Admin</div>
+            </div>
+        </div>
+
+        <form id="login-form" onsubmit="handleAuth(event)">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="auth-username" class="form-control" placeholder="Enter username" required value="customer">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="auth-password" class="form-control" placeholder="Enter password" required value="123">
+            </div>
+            <button type="submit" class="btn-primary" id="auth-btn">Sign In Now</button>
+        </form>
+
+        <div class="auth-switch">
+            <span id="auth-toggle-text" onclick="toggleAuthMode()">Don't have an account? Sign Up.</span>
+        </div>
+    </div>
+
+    <!-- VIEW: HOME -->
+    <div id="view-home" class="view active">
+        <div class="intro-banner">
+            <h2>Welcome, happy shopping, Camers! 📸</h2>
+            <p>Find your aesthetic vintage digicam below.</p>
+        </div>
+
+        <div class="search-box">
+            <span class="icon">🔍</span>
+            <input type="text" placeholder="Search digicam brand..." onkeyup="filterProducts(this.value)">
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(this, 'all')">Home</button>
+            <button class="tab-btn" onclick="switchTab(this, 'discount')">Digicam Discount</button>
+            <button class="tab-btn" onclick="switchTab(this, 'ready')">Cams ready to buy</button>
+            <button class="tab-btn" onclick="switchTab(this, 'promo')">Promo</button>
+        </div>
+
+        <div class="product-grid" id="product-list"></div>
+    </div>
+
+    <!-- VIEW: DETAIL -->
+    <div id="view-detail" class="view">
+        <div class="back-btn" onclick="switchView('home')">&larr; Back to Catalog</div>
+        <div id="detail-content"></div>
+    </div>
+
+    <!-- VIEW: CART -->
+    <div id="view-cart" class="view">
+        <h3 style="margin-bottom: 16px;">Your Cart 🛒</h3>
+        <div id="cart-list"></div>
+        <div style="background: white; padding: 16px; border-radius: 12px; margin-top: 16px; border: 1px solid #f1f5f9;">
+            <div style="display:flex; justify-content:space-between; margin-bottom: 10px; font-weight:800;">
+                <span>Total Payment:</span>
+                <span id="cart-total">$0</span>
+            </div>
+            <button class="btn-primary" onclick="checkout()">Checkout Now</button>
+        </div>
+    </div>
+
+    <!-- VIEW: PROFILE -->
+    <div id="view-profile" class="view">
+        <div class="profile-card">
+            <img src="profile-user.jpg" class="profile-avatar" alt="Profile" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'">
+            <h3 class="profile-name" id="user-display-name">customer</h3>
+            <span class="badge-vip">VIP Member</span>
+        </div>
+
+        <button onclick="logout()" style="width: 100%; padding: 12px; background: #fef2f2; color: #ef4444; font-weight:700; border-radius: 10px;">Log Out</button>
+    </div>
+
+    <!-- VIEW: ADMIN DASHBOARD -->
+    <div id="view-admin" class="view">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3>Admin Dashboard</h3>
+            <button onclick="logout()" style="color: #ef4444; font-weight:700; background:none;">Log Out</button>
+        </div>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-items">0</div>
+                <div class="stat-label">Total Items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-stock">0</div>
+                <div class="stat-label">Total Stock</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-orders">0</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+        </div>
+
+        <div style="background: white; padding: 16px; border-radius: 12px; margin-bottom: 20px;">
+            <h4 style="margin-bottom: 10px;">Add New Digicam</h4>
+            <form onsubmit="adminAddProduct(event)">
+                <div class="form-group">
+                    <input type="text" id="adm-name" class="form-control" placeholder="Camera Name" required>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <input type="number" id="adm-price" class="form-control" placeholder="Price ($)" required>
+                    <input type="number" id="adm-stock" class="form-control" placeholder="Stock" required>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top:10px;">+ Add Product</button>
+            </form>
+        </div>
+
+        <h4>Product Inventory</h4>
+        <div style="overflow-x:auto; margin-top:10px;">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Price</th><th>Action</th></tr>
+                </thead>
+                <tbody id="admin-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav" id="customer-nav">
+        <div class="nav-item active" onclick="switchView('home')">
+            <span class="icon">🏠</span>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="switchView('cart')">
+            <span class="icon">🛒</span>
+            <span>Cart</span>
+            <span class="cart-badge" id="cart-count">0</span>
+        </div>
+        <div class="nav-item" onclick="switchView('profile')">
+            <span class="icon">👤</span>
+            <span>Account</span>
+        </div>
+    </div>
+
+    <script>
+        const initialProducts = [
+            {
+                id: 1, name: "Canon IXY Digital 930 IS", price: 185, oldPrice: 220, discount: "15% OFF", rating: "4.9", category: "ready", stock: 8,
+                img: "digicam1.jpg",
+                desc: "Classic compact digicam with rich color science. Perfect for vintage aesthetic film-like photography.",
+                reviews: [
+                    { username: "cherries", avatar: "avatar1.jpg", text: "such a beautiful cam... aaa I didn't expect the digicam output to be this good! retro vibe totally nailed! ✨" },
+                    { username: "Arven Thoories", avatar: "avatar2.jpg", text: "I think all the Digicams here are great. High technical fidelity and crisp output for a vintage model. Much obliged." },
+                    { username: "cacichu", avatar: "avatar3.jpg", text: "OMG it's super cute!! The body design is so tiny and aesthetic, fits right in my mini bag! 💖" }
+                ]
+            },
+            {
+                id: 2, name: "Sony Cyber-shot DSC-W350", price: 140, oldPrice: 175, discount: "20% OFF", rating: "4.8", category: "discount", stock: 5,
+                img: "digicam2.jpg",
+                desc: "Ultra-slim CCD sensor digicam known for soft skin tones and iconic early 2000s flash photo aesthetics.",
+                reviews: [
+                    { username: "Anderson.", avatar: "avatar4.jpg", text: "Clean sharpness, surprisingly deep color rendering. A solid addition to my kit." },
+                    { username: "Isaiah Journey", avatar: "avatar5.jpg", text: "The night flash pictures look so moody and cool!! Love it sm <3" },
+                    { username: "George Soujhr", avatar: "avatar6.jpg", text: "I bought this cams for my girlfriend, didn't expect she's so like it. Fast delivery, camera arrived in pristine mint condition." }
+                ]
+            },
+            {
+                id: 3, name: "Fujifilm FinePix Z33WP Pink", price: 165, oldPrice: 190, discount: "12% OFF", rating: "5.0", category: "promo", stock: 3,
+                img: "digicam3.jpg",
+                desc: "Vibrant pink waterproof digicam. Extremely rare aesthetic body with punchy contrast tones.",
+                reviews: [
+                    { username: "maureen vseih", avatar: "avatar1.jpg", text: "PINK PINK PINK! 🌸 Absolute perfection! I'm screaming because of how adorable this camera is!" },
+                    { username: "belleyourfagorite", avatar: "avatar3.jpg", text: "The tone is naturally warm and dreamy! No editing needed at all!" }
+                ]
+            },
+            {
+                id: 4, name: "Nikon Coolpix S210 Silver", price: 155, oldPrice: 180, discount: "14% OFF", rating: "4.7", category: "discount", stock: 6,
+                img: "digicam4.jpg",
+                desc: "Sleek metallic silver finish with intuitive vintage controls. Delivers grainy, moody snapshot aesthetics.",
+                reviews: [
+                    { username: "clara_vibes", avatar: "avatar2.jpg", text: "The silver body feels super high quality! Flash photos turned out super retro!" },
+                    { username: "dave_retro", avatar: "avatar6.jpg", text: "Super quick shipping and pristine lens condition. 10/10 recommend!" }
+                ]
+            },
+            {
+                id: 5, name: "Olympus FE-230 Silver", price: 130, oldPrice: 160, discount: "18% OFF", rating: "4.9", category: "ready", stock: 4,
+                img: "digicam5.jpg",
+                desc: "Compact body with distinct warm-toned vintage rendering. Ideal for street snapshots and party flash shots.",
+                reviews: [
+                    { username: "zoe_polaroid", avatar: "avatar5.jpg", text: "Def my new go-to camera for concerts! The flash is brilliant!" },
+                    { username: "kenji_raw", avatar: "avatar4.jpg", text: "Great battery life and classic Y2K image output." }
+                ]
+            }
+        ];
+
+        let products = JSON.parse(localStorage.getItem('barang')) || initialProducts;
+        let cart = JSON.parse(localStorage.getItem('FindYourCamCart')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('CamUser')) || null;
+        let selectedRole = 'customer';
+        let isRegister = false;
+
+        function saveState() {
+            localStorage.setItem('barang', JSON.stringify(products));
+            localStorage.setItem('FindYourCamCart', JSON.stringify(cart));
+            localStorage.setItem('CamUser', JSON.stringify(currentUser));
+        }
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('card-cust').classList.toggle('active', role === 'customer');
+            document.getElementById('card-admin').classList.toggle('active', role === 'admin');
+        }
+
+        function toggleAuthMode() {
+            isRegister = !isRegister;
+            document.getElementById('auth-btn').innerText = isRegister ? 'Create Account' : 'Sign In Now';
+            document.getElementById('auth-toggle-text').innerText = isRegister ? 'Already have an account? Sign In' : "Don't have an account? Sign Up.";
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const username = document.getElementById('auth-username').value;
+            currentUser = { username, role: selectedRole };
+            saveState();
+
+            document.getElementById('auth-overlay').style.display = 'none';
+
+            if (selectedRole === 'admin') {
+                document.body.classList.add('admin-mode');
+                document.getElementById('main-header').style.display = 'none';
+                document.getElementById('customer-nav').style.display = 'none';
+                switchView('admin');
+                renderAdmin();
+                showToast('Welcome Admin ' + username + '!');
+            } else {
+                document.body.classList.remove('admin-mode');
+                document.getElementById('main-header').style.display = 'flex';
+                document.getElementById('customer-nav').style.display = 'flex';
+                document.getElementById('user-display-name').innerText = username;
+                switchView('home');
+                showToast('Welcome ' + username + '!');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            saveState();
+            document.getElementById('auth-overlay').style.display = 'flex';
+            document.body.classList.remove('admin-mode');
+            document.getElementById('main-header').style.display = 'flex';
+            document.getElementById('customer-nav').style.display = 'flex';
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(`view-${viewName}`).classList.add('active');
+
+            if (viewName !== 'admin') {
+                const idx = viewName === 'home' ? 0 : viewName === 'cart' ? 1 : 2;
+                document.querySelectorAll('.nav-item')[idx].classList.add('active');
+            }
+
+            if (viewName === 'cart') renderCart();
+        }
+
+        function renderProducts(items) {
+            const container = document.getElementById('product-list');
+            container.innerHTML = items.map(p => `
+                <div class="product-card" onclick="openDetail(${p.id})">
+                    <span class="badge-discount">${p.discount}</span>
+                    <img src="${p.img}" class="product-img" onerror="this.src='https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=300'">
+                    <div class="product-name">${p.name}</div>
+                    <div class="price-container">
+                        <span class="price-current">$${p.price}</span>
+                        <span class="price-old">$${p.oldPrice}</span>
+                    </div>
+                    <div class="rating">⭐ ${p.rating}</div>
+                    <button class="btn-buy" onclick="event.stopPropagation(); addToCart(${p.id})">🛒 Buy Now</button>
+                </div>
+            `).join('');
+        }
+
+        function openDetail(id) {
+            const p = products.find(x => x.id === id);
+            document.getElementById('detail-content').innerHTML = `
+                <img src="${p.img}" class="detail-img" onerror="this.src='https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=500'">
+                <h2 class="detail-title">${p.name}</h2>
+                <div class="detail-price-box">
+                    <span class="detail-price">$${p.price}</span>
+                    <span class="price-old">$${p.oldPrice}</span>
+                </div>
+                <p class="detail-desc">${p.desc}</p>
+                <div class="action-group">
+                    <button class="btn-cart" onclick="addToCart(${p.id})">+ Add To Cart</button>
+                    <button class="btn-direct-buy" onclick="addToCart(${p.id}); switchView('cart');">🛒 Buy Now</button>
+                </div>
+                <h4 style="margin-bottom: 12px;">Customer Reviews</h4>
+                ${p.reviews ? p.reviews.map(r => `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="${r.avatar}" class="avatar" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'">
+                            <div class="user-info">
+                                <div class="username">${r.username}</div>
+                                <div class="stars">⭐⭐⭐⭐⭐</div>
+                            </div>
+                        </div>
+                        <div class="review-text">${r.text}</div>
+                    </div>
+                `).join('') : '<p>No reviews yet.</p>'}
+            `;
+            switchView('detail');
+        }
+
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            cart.push(item);
+            saveState();
+            updateCartBadge();
+            showToast('Added to cart!');
+        }
+
+        function updateCartBadge() {
+            document.getElementById('cart-count').innerText = cart.length;
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-list');
+            let total = 0;
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:20px;">Your cart is empty.</p>';
+            } else {
+                container.innerHTML = cart.map((item, i) => {
+                    total += item.price;
+                    return `
+                        <div class="cart-item">
+                            <img src="${item.img}" onerror="this.src='https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=100'">
+                            <div class="cart-info">
+                                <h4>${item.name}</h4>
+                                <p>$${item.price}</p>
+                            </div>
+                            <button onclick="cart.splice(${i},1); saveState(); updateCartBadge(); renderCart();" style="color:#ef4444; background:none;">✕</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('cart-total').innerText = `$${total}`;
+        }
+
+        function checkout() {
+            if (cart.length === 0) return showToast('Your cart is empty!');
+            cart = [];
+            saveState();
+            updateCartBadge();
+            showToast('Checkout Successful!');
+            switchView('home');
+        }
+
+        function switchTab(btn, cat) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts(cat === 'all' ? products : products.filter(p => p.category === cat));
+        }
+
+        function filterProducts(kw) {
+            renderProducts(products.filter(p => p.name.toLowerCase().includes(kw.toLowerCase())));
+        }
+
+        function renderAdmin() {
+            document.getElementById('stat-items').innerText = products.length;
+            document.getElementById('stat-stock').innerText = products.reduce((a,b) => a + (Number(b.stock)||1), 0);
+            document.getElementById('admin-table').innerHTML = products.map(p => `
+                <tr>
+                    <td>#${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>$${p.price}</td>
+                    <td><button onclick="products=products.filter(x=>x.id!==${p.id}); saveState(); renderAdmin(); renderProducts(products);" style="color:#ef4444; background:none;">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function adminAddProduct(e) {
+            e.preventDefault();
+            products.push({
+                id: Date.now(),
+                name: document.getElementById('adm-name').value,
+                price: Number(document.getElementById('adm-price').value),
+                oldPrice: Number(document.getElementById('adm-price').value) + 20,
+                discount: "NEW", rating: "5.0", category: "ready",
+                stock: Number(document.getElementById('adm-stock').value),
+                img: "digicam1.jpg", desc: "Added by Admin.", reviews: []
+            });
+            saveState();
+            renderAdmin();
+            renderProducts(products);
+            e.target.reset();
+            showToast('New camera added!');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        window.onload = function() {
+            // Priority: Always ensure 5 initial items are initialized
+            if (!localStorage.getItem('barang')) {
+                localStorage.setItem('barang', JSON.stringify(initialProducts));
+                products = initialProducts;
+            }
+            saveState();
+            renderProducts(products);
+            updateCartBadge();
+            if (currentUser) {
+                document.getElementById('auth-overlay').style.display = 'none';
+                if (currentUser.role === 'admin') {
+                    document.body.classList.add('admin-mode');
+                    document.getElementById('main-header').style.display = 'none';
+                    document.getElementById('customer-nav').style.display = 'none';
+                    switchView('admin');
+                    renderAdmin();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
